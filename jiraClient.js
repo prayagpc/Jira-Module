@@ -41,6 +41,7 @@ export function toUserStory(issue) {
   const labels = Array.isArray(fields.labels) ? fields.labels : [];
   const acceptanceCriteria = getAcceptanceCriteria(fields, description, issue?.names ?? {});
   const repositoryReferences = extractRepositoryReferences(fields, description);
+  const descriptionFields = extractDescriptionFields(description, acceptanceCriteria);
 
   return {
     // Canonical ticket identity
@@ -53,6 +54,7 @@ export function toUserStory(issue) {
     title: fields.summary ?? '',
     description,
     acceptanceCriteria,
+    descriptionFields,
     labels,
 
     // Project and flow metadata
@@ -72,9 +74,29 @@ export function toUserStory(issue) {
       description,
       labels,
       acceptanceCriteria,
+      subtasks: descriptionFields.subtasks,
       repositoryReferences,
     },
   };
+}
+
+function normalizeInlineText(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeStringList(values) {
+  const list = Array.isArray(values) ? values : [];
+  const seen = new Set();
+  const result = [];
+  for (const value of list) {
+    const cleaned = normalizeInlineText(value);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+  return result;
 }
 
 function contentToString(node) {
@@ -125,17 +147,72 @@ function getAcceptanceCriteria(fields, description, fieldNames) {
   return '';
 }
 
+function extractSubtasksFromDescription(description) {
+  const subtasksText = extractSectionByHeading(description, ['subtasks']);
+  return extractListItems(subtasksText, { allowPlainLines: false });
+}
+
+function extractDescriptionFields(description, acceptanceCriteria) {
+  const includesText = extractSectionByHeading(description, ['this includes', 'includes']);
+  const definitionOfDoneText = extractSectionByHeading(description, ['definition of done', 'dod', 'done criteria']);
+  const technicalNotesText = extractSectionByHeading(description, ['technical notes', 'implementation notes']);
+  const backendText = extractSectionByHeading(description, ['backend', 'api']);
+  const frontendText = extractSectionByHeading(description, ['frontend', 'ui']);
+  const securityText = extractSectionByHeading(description, ['security']);
+  const databaseText = extractSectionByHeading(description, ['database', 'db']);
+
+  return {
+    subtasks: extractSubtasksFromDescription(description),
+    acceptanceCriteriaText: String(acceptanceCriteria ?? '').trim(),
+    includes: extractListItems(includesText, { allowPlainLines: true }),
+    definitionOfDoneText,
+    definitionOfDoneItems: extractListItems(definitionOfDoneText, { allowPlainLines: true }),
+    technicalNotesText,
+    backendNotes: extractListItems(backendText, { allowPlainLines: true }),
+    frontendNotes: extractListItems(frontendText, { allowPlainLines: true }),
+    securityNotes: extractListItems(securityText, { allowPlainLines: true }),
+    databaseNotes: extractListItems(databaseText, { allowPlainLines: true }),
+  };
+}
+
+function extractListItems(text, options = {}) {
+  const { allowPlainLines = false } = options;
+  const value = String(text ?? '').replace(/\r\n/g, '\n').trim();
+  if (!value) return [];
+
+  const lines = value.split('\n').map((line) => line.trim());
+  const items = [];
+
+  for (const line of lines) {
+    if (!line) continue;
+    const listMatch = /^(?:[-*]\s+|\d+[.)]\s+|\[[ xX]\]\s+)(.+)$/.exec(line);
+    if (listMatch) {
+      items.push(listMatch[1].trim());
+      continue;
+    }
+    if (allowPlainLines) items.push(line);
+  }
+
+  return normalizeStringList(items);
+}
+
 function extractSectionByHeading(text, headingCandidates) {
   if (!text) return '';
 
   const escaped = headingCandidates.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const headingPattern = new RegExp(`(?:^|\\n)\\s*(?:#+\\s*)?(?:${escaped.join('|')})\\s*:?\\s*(?:\\n|$)`, 'i');
+  // Accept heading syntaxes like:
+  // - Acceptance Criteria
+  // - Acceptance Criteria:
+  // - Acceptance Criteria :-
+  // - ### Acceptance Criteria
+  const headingPattern = new RegExp(`(?:^|\\n)\\s*(?:#+\\s*)?(?:${escaped.join('|')})(?:\\s*\\([^\\n)]{1,40}\\))?\\s*(?::\\s*-*|:+|-+)?\\s*(?:\\n|$)`, 'i');
   const match = headingPattern.exec(text);
   if (!match) return '';
 
   const start = match.index + match[0].length;
   const remainder = text.slice(start);
-  const nextHeading = /\n\s*(?:#+\s+[^\n]+|[A-Z][^\n]{1,80}:)\s*\n/.exec(remainder);
+  // Stop at common heading formats, including Jira plain headings without colon.
+  const nextHeading = /\n\s*(?:#+\s+[^\n]+|h[1-6]\.\s+[^\n]+|[A-Z][^\n]{1,80}:|(?:Acceptance Criteria|Definition of Done(?:\s*\(DoD\))?|Technical Notes|Backend|Frontend|Security|Database|Subtasks|This includes|Includes)\s*(?::\s*-*|:+|-+)?\s*)\n/i.exec(remainder);
   const section = nextHeading ? remainder.slice(0, nextHeading.index) : remainder;
   return section.trim();
 }

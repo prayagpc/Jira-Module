@@ -205,6 +205,135 @@ function normalizeLabelList(labels) {
   return result;
 }
 
+function normalizeStringList(values) {
+  const list = Array.isArray(values) ? values : [];
+  const seen = new Set();
+  const result = [];
+  for (const value of list) {
+    const cleaned = normalizeInlineText(value);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+  }
+  return result;
+}
+
+function extractSubtasksFromDescription(description) {
+  const subtasksText = extractSectionByHeading(description, ['subtasks']);
+  return extractListItems(subtasksText, { allowPlainLines: false });
+}
+
+function extractListItems(text, options = {}) {
+  const { allowPlainLines = false } = options;
+  const value = normalizeMultilineText(
+    String(text ?? '').replace(/\{code(?::[^}]*)?\}/gi, '\n')
+  );
+  if (!value) return [];
+
+  const lines = value.split('\n').map((line) => line.trim());
+  const items = [];
+  for (const line of lines) {
+    if (!line) continue;
+    const listMatch = /^(?:[-*]\s+|\d+[.)]\s+|\[[ xX]\]\s+)(.+)$/.exec(line);
+    if (listMatch) {
+      items.push(listMatch[1].trim());
+      continue;
+    }
+    if (allowPlainLines) items.push(line);
+  }
+
+  return normalizeStringList(items);
+}
+
+const SECTION_HEADINGS = [
+  'acceptance criteria',
+  'acceptance criterion',
+  'acceptance tests',
+  'definition of done',
+  'done criteria',
+  'dod',
+  'technical notes',
+  'implementation notes',
+  'backend',
+  'api',
+  'frontend',
+  'ui',
+  'security',
+  'database',
+  'db',
+  'subtasks',
+  'this includes',
+  'includes',
+];
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalizeHeadingText(line) {
+  let value = String(line ?? '').trim();
+  value = value.replace(/^h[1-6]\.\s*/i, '');
+  value = value.replace(/^\{color:[^}]+\}\s*/i, '');
+  value = value.replace(/\{color\}\s*$/i, '');
+
+  // Remove markdown wrappers like *Heading:*, _Heading_, **Heading**.
+  for (let i = 0; i < 3; i += 1) {
+    const unwrapped = value.replace(/^([*_`~]+)\s*(.*?)\s*\1\s*$/, '$2').trim();
+    if (unwrapped === value) break;
+    value = unwrapped;
+  }
+
+  return value.trim();
+}
+
+function matchHeadingLine(line, candidates) {
+  const heading = normalizeHeadingText(line);
+  if (!heading) return null;
+
+  for (const candidate of candidates) {
+    const pattern = new RegExp(
+      `^${escapeRegExp(candidate)}(?:\\s*\\([^)]{1,40}\\))?\\s*(?::\\s*-*|-+)?\\s*(.*)$`,
+      'i'
+    );
+    const match = pattern.exec(heading);
+    if (match) {
+      const trailing = String(match[1] ?? '').trim();
+      return { candidate, trailing };
+    }
+  }
+
+  return null;
+}
+
+function extractDescriptionFields(description, acceptanceCriteria) {
+  const includesText = extractSectionByHeading(description, ['this includes', 'includes']);
+  const definitionOfDoneText = extractSectionByHeading(description, ['definition of done', 'dod', 'done criteria']);
+  const technicalNotesText = extractSectionByHeading(
+    description,
+    ['technical notes', 'implementation notes'],
+    { stopHeadings: ['subtasks', 'acceptance criteria', 'definition of done', 'done criteria', 'dod'] }
+  );
+  const backendText = extractSectionByHeading(description, ['backend', 'api']);
+  const frontendText = extractSectionByHeading(description, ['frontend', 'ui']);
+  const securityText = extractSectionByHeading(description, ['security']);
+  const databaseText = extractSectionByHeading(description, ['database', 'db']);
+
+  return {
+    subtasks: extractSubtasksFromDescription(description),
+    acceptanceCriteriaText: normalizeMultilineText(acceptanceCriteria),
+    includes: extractListItems(includesText, { allowPlainLines: true }),
+    definitionOfDoneText,
+    definitionOfDoneItems: extractListItems(definitionOfDoneText, { allowPlainLines: true }),
+    technicalNotesText,
+    backendNotes: extractListItems(backendText, { allowPlainLines: true }),
+    frontendNotes: extractListItems(frontendText, { allowPlainLines: true }),
+    securityNotes: extractListItems(securityText, { allowPlainLines: true }),
+    databaseNotes: extractListItems(databaseText, { allowPlainLines: true }),
+  };
+}
+
 function normalizeRepositoryList(urls) {
   const values = Array.isArray(urls) ? urls : [];
   const seen = new Set();
@@ -226,7 +355,6 @@ function choosePrimaryRepository(urls) {
   const candidates = normalizeRepositoryList(urls);
   if (candidates.length === 0) return null;
 
-  // Prefer top-level repository URL over deep file/document links.
   const rank = (url) => {
     try {
       const parsed = new URL(url);
@@ -260,7 +388,7 @@ function classifyTaskType(ticket) {
   const featureLabels = new Set(['feature', 'story', 'enhancement', 'new-feature', 'capability']);
   const improvementLabels = new Set(['improvement', 'refactor', 'tech-debt', 'optimization', 'cleanup']);
 
-  if (hasLabel(bugLabels) || hasKeyword(['bug', 'defect', 'fix', 'error', 'incident', 'hotfix'])) {
+  if (hasLabel(bugLabels) || hasKeyword(['bug', 'defect', 'fix', 'incident', 'hotfix'])) {
     return 'bug-fix';
   }
   if (hasLabel(improvementLabels) || hasKeyword(['refactor', 'improve', 'optimize', 'technical debt', 'cleanup'])) {
@@ -294,6 +422,18 @@ function cleanAndNormalizeTicketData(ticket) {
     priority: normalizeInlineText(ticket?.priority) || null,
     assignee: normalizeInlineText(ticket?.assignee) || null,
     repositoryReferences: normalizeRepositoryList(ticket?.repositoryReferences),
+    descriptionFields: {
+      subtasks: normalizeStringList(ticket?.descriptionFields?.subtasks),
+      acceptanceCriteriaText: normalizeMultilineText(ticket?.descriptionFields?.acceptanceCriteriaText),
+      includes: normalizeStringList(ticket?.descriptionFields?.includes),
+      definitionOfDoneText: normalizeMultilineText(ticket?.descriptionFields?.definitionOfDoneText),
+      definitionOfDoneItems: normalizeStringList(ticket?.descriptionFields?.definitionOfDoneItems),
+      technicalNotesText: normalizeMultilineText(ticket?.descriptionFields?.technicalNotesText),
+      backendNotes: normalizeStringList(ticket?.descriptionFields?.backendNotes),
+      frontendNotes: normalizeStringList(ticket?.descriptionFields?.frontendNotes),
+      securityNotes: normalizeStringList(ticket?.descriptionFields?.securityNotes),
+      databaseNotes: normalizeStringList(ticket?.descriptionFields?.databaseNotes),
+    },
   };
 
   normalized.primaryRepository = choosePrimaryRepository(normalized.repositoryReferences);
@@ -307,6 +447,8 @@ function cleanAndNormalizeTicketData(ticket) {
     description: normalized.description,
     labels: normalized.labels,
     acceptanceCriteria: normalized.acceptanceCriteria,
+    subtasks: normalized.descriptionFields.subtasks,
+    definitionOfDoneItems: normalized.descriptionFields.definitionOfDoneItems,
     repositoryReferences: normalized.repositoryReferences,
     primaryRepository: normalized.primaryRepository,
     taskClassification: normalized.taskClassification,
@@ -326,6 +468,17 @@ function createStructuredTaskObject(ticket, context = {}) {
     summary: ticket?.summary || ticket?.title || '',
     description: ticket?.description || '',
     acceptanceCriteria: ticket?.acceptanceCriteria || '',
+    descriptionFields: {
+      includes: ticket?.descriptionFields?.includes || [],
+      subtasks: ticket?.descriptionFields?.subtasks || [],
+      definitionOfDoneItems: ticket?.descriptionFields?.definitionOfDoneItems || [],
+      technicalNotes: {
+        backend: ticket?.descriptionFields?.backendNotes || [],
+        frontend: ticket?.descriptionFields?.frontendNotes || [],
+        security: ticket?.descriptionFields?.securityNotes || [],
+        database: ticket?.descriptionFields?.databaseNotes || [],
+      },
+    },
     repository: {
       primary: ticket?.primaryRepository || null,
       references: Array.isArray(ticket?.repositoryReferences) ? ticket.repositoryReferences : [],
@@ -432,6 +585,7 @@ function buildLlmResponse({
       taskType: sourceTask?.taskType || 'improvement',
       goal: deriveCodeGenerationGoal(sourceTask?.taskType || 'improvement'),
       acceptanceCriteria,
+      subtasks: sourceTask?.descriptionFields?.subtasks || [],
       constraints,
       triggerReasons: triggerDecision?.reasons || [],
     },
@@ -469,18 +623,33 @@ function getTextField(value) {
   return '';
 }
 
-function extractSectionByHeading(text, headingCandidates) {
+function extractSectionByHeading(text, headingCandidates, options = {}) {
   if (!text) return '';
-  const escaped = headingCandidates.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const headingPattern = new RegExp(`(?:^|\\n)\\s*(?:#+\\s*)?(?:${escaped.join('|')})\\s*:?\\s*(?:\\n|$)`, 'i');
-  const match = headingPattern.exec(text);
-  if (!match) return '';
+  const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+  const findCandidates = headingCandidates.map((c) => String(c).trim()).filter(Boolean);
+  const stopCandidates = Array.isArray(options.stopHeadings) && options.stopHeadings.length > 0
+    ? options.stopHeadings
+    : SECTION_HEADINGS;
 
-  const start = match.index + match[0].length;
-  const remainder = text.slice(start);
-  const nextHeading = /\n\s*(?:#+\s+[^\n]+|[A-Z][^\n]{1,80}:)\s*\n/.exec(remainder);
-  const section = nextHeading ? remainder.slice(0, nextHeading.index) : remainder;
-  return section.trim();
+  let collecting = false;
+  const collected = [];
+
+  for (const line of lines) {
+    if (!collecting) {
+      const startMatch = matchHeadingLine(line, findCandidates);
+      if (!startMatch) continue;
+      collecting = true;
+      if (startMatch.trailing) {
+        collected.push(startMatch.trailing);
+      }
+      continue;
+    }
+
+    if (matchHeadingLine(line, stopCandidates)) break;
+    collected.push(line);
+  }
+
+  return normalizeMultilineText(collected.join('\n'));
 }
 
 function normalizeRepoUrl(url) {
@@ -553,6 +722,7 @@ function extractCoreTicketFromWebhookIssue(issue) {
   const labels = Array.isArray(fields.labels) ? fields.labels : [];
   const acceptanceCriteria = getAcceptanceCriteria(fields, description);
   const repositoryReferences = extractRepositoryReferences(fields, description);
+  const descriptionFields = extractDescriptionFields(description, acceptanceCriteria);
 
   return {
     key: issue?.key ?? '',
@@ -562,6 +732,7 @@ function extractCoreTicketFromWebhookIssue(issue) {
     title: fields.summary ?? '',
     description,
     acceptanceCriteria,
+    descriptionFields,
     labels,
     type: fields.issuetype?.name ?? '',
     projectKey: fields.project?.key ?? '',
@@ -575,6 +746,7 @@ function extractCoreTicketFromWebhookIssue(issue) {
       description,
       labels,
       acceptanceCriteria,
+      subtasks: descriptionFields.subtasks,
       repositoryReferences,
     },
   };

@@ -1,0 +1,171 @@
+{
+  "capturedAt": "2026-03-20T05:49:11.159Z",
+  "statusCode": 200,
+  "outcome": "ignored_trigger_not_matched",
+  "event": "jira:issue_updated",
+  "issueKey": "KAN-13",
+  "llmResponse": {
+    "schemaVersion": "1.0",
+    "purpose": "llm-code-generation-input",
+    "status": {
+      "outcome": "ignored_trigger_not_matched",
+      "event": "jira:issue_updated",
+      "triggerMatched": false,
+      "validationPassed": true,
+      "automationStarted": false
+    },
+    "ticketContext": {
+      "issueKey": "KAN-13",
+      "issueType": "Story",
+      "projectKey": "KAN",
+      "summary": "User should be able to register and login using email and password",
+      "description": "This feature enables users to create an account (registration)\nand authenticate (login) using email and password.\n\nThe system must validate user input, securely store credentials,\nand provide a secure authentication mechanism using tokens\n\nThis includes:\n\n* User Registration\n* User Login\n* Input validation\n* Error handling\n* Session management\n\n*Acceptance Criteria:*\n\nScenario 1: Successful Registration\nGiven the user is on the registration page\nWhen the user enters a valid email and password\nAnd submits the form\nThen the account should be created successfully\nAnd the user should be redirected to the dashboard\n\nScenario 2: Duplicate Registration\nGiven the email already exists\nWhen the user tries to register\nThen the system should show \"Email already registered\n\nScenario 3: Successful Login\nGiven the user is registered\nWhen the user enters valid credentials\nThen the user should be logged in\nAnd redirected to the dashboard\n\nScenario 4: Invalid Login\nGiven the user enters incorrect credentials\nThen the system should display \"Invalid email or password\"\n\nScenario 5: Input Validation\nGiven the user enters invalid email or empty fields\nThen validation errors should be displayed\n\nScenario 6: Too Many Login Attempts\nGiven the user fails login 5 times\nThen the account should be temporarily locked for 10 minutes\n\nh2. Definition of Done (DoD)\n\n* Registration and login APIs implemented\n* Password hashing using bcrypt\n* JWT authentication implemented\n* UI forms created and validated\n* Unit and integration tests passing\n* Code reviewed and merged\n* Feature deployed to staging environment\n\nh2. Technical Notes:-\n\nBackend:\n\n* POST /api/auth/register → create user\n* POST /api/auth/login → authenticate user\n* Use bcrypt for password hashing\n* Use JWT for authentication\n\nFrontend:\n\n* Create registration and login forms\n* Validate inputs (email format, password length)\n* Handle API responses and errors\n\nSecurity:\n\n* Implement rate limiting (max 5 login attempts)\n* Use HTTPS\n* Token expiry: 30 minutes\n* Input sanitization required\n\nDatabase:\n\n* Users table/collection with fields:\nemail, password (hashed), createdAt, updatedAt\n\nh2. Subtasks\n\n{code:javascript}1. Create registration API\n2. Create login API\n3. Implement password hashing (bcrypt)\n4. Implement JWT authentication\n5. Create login & registration UI\n6. Add validation and error handling\n7. Write unit and integration test{code}",
+      "labels": [
+        "backend"
+      ],
+      "priority": "High",
+      "assignee": "Prayag Choudhary"
+    },
+    "repository": {
+      "primary": null,
+      "references": []
+    },
+    "requirements": {
+      "taskType": "feature",
+      "goal": "Implement the requested feature end-to-end with tests.",
+      "acceptanceCriteria": [
+        "Scenario 1: Successful Registration",
+        "Given the user is on the registration page",
+        "When the user enters a valid email and password",
+        "And submits the form",
+        "Then the account should be created successfully",
+        "And the user should be redirected to the dashboard",
+        "Scenario 2: Duplicate Registration",
+        "Given the email already exists",
+        "When the user tries to register",
+        "Then the system should show \"Email already registered",
+        "Scenario 3: Successful Login",
+        "Given the user is registered",
+        "When the user enters valid credentials",
+        "Then the user should be logged in",
+        "And redirected to the dashboard",
+        "Scenario 4: Invalid Login",
+        "Given the user enters incorrect credentials",
+        "Then the system should display \"Invalid email or password\"",
+        "Scenario 5: Input Validation",
+        "Given the user enters invalid email or empty fields",
+        "Then validation errors should be displayed",
+        "Scenario 6: Too Many Login Attempts",
+        "Given the user fails login 5 times",
+        "Then the account should be temporarily locked for 10 minutes"
+      ],
+      "subtasks": [
+        "Create registration API",
+        "Create login API",
+        "Implement password hashing (bcrypt)",
+        "Implement JWT authentication",
+        "Create login & registration UI",
+        "Add validation and error handling",
+        "Write unit and integration test"
+      ],
+      "constraints": [
+        "Respect existing project structure and coding conventions.",
+        "Add or update tests for new behavior or bug fixes.",
+        "Implement behavior exactly as requested in the ticket."
+      ],
+      "triggerReasons": []
+    },
+    "validation": {
+      "isValid": true,
+      "errors": [],
+      "failure": null
+    },
+    "taskObject": {
+      "taskId": "KAN-13",
+      "source": "jira-webhook",
+      "taskType": "feature",
+      "title": "User should be able to register and login using email and password",
+      "summary": "User should be able to register and login using email and password",
+      "description": "This feature enables users to create an account (registration)\nand authenticate (login) using email and password.\n\nThe system must validate user input, securely store credentials,\nand provide a secure authentication mechanism using tokens\n\nThis includes:\n\n* User Registration\n* User Login\n* Input validation\n* Error handling\n* Session management\n\n*Acceptance Criteria:*\n\nScenario 1: Successful Registration\nGiven the user is on the registration page\nWhen the user enters a valid email and password\nAnd submits the form\nThen the account should be created successfully\nAnd the user should be redirected to the dashboard\n\nScenario 2: Duplicate Registration\nGiven the email already exists\nWhen the user tries to register\nThen the system should show \"Email already registered\n\nScenario 3: Successful Login\nGiven the user is registered\nWhen the user enters valid credentials\nThen the user should be logged in\nAnd redirected to the dashboard\n\nScenario 4: Invalid Login\nGiven the user enters incorrect credentials\nThen the system should display \"Invalid email or password\"\n\nScenario 5: Input Validation\nGiven the user enters invalid email or empty fields\nThen validation errors should be displayed\n\nScenario 6: Too Many Login Attempts\nGiven the user fails login 5 times\nThen the account should be temporarily locked for 10 minutes\n\nh2. Definition of Done (DoD)\n\n* Registration and login APIs implemented\n* Password hashing using bcrypt\n* JWT authentication implemented\n* UI forms created and validated\n* Unit and integration tests passing\n* Code reviewed and merged\n* Feature deployed to staging environment\n\nh2. Technical Notes:-\n\nBackend:\n\n* POST /api/auth/register → create user\n* POST /api/auth/login → authenticate user\n* Use bcrypt for password hashing\n* Use JWT for authentication\n\nFrontend:\n\n* Create registration and login forms\n* Validate inputs (email format, password length)\n* Handle API responses and errors\n\nSecurity:\n\n* Implement rate limiting (max 5 login attempts)\n* Use HTTPS\n* Token expiry: 30 minutes\n* Input sanitization required\n\nDatabase:\n\n* Users table/collection with fields:\nemail, password (hashed), createdAt, updatedAt\n\nh2. Subtasks\n\n{code:javascript}1. Create registration API\n2. Create login API\n3. Implement password hashing (bcrypt)\n4. Implement JWT authentication\n5. Create login & registration UI\n6. Add validation and error handling\n7. Write unit and integration test{code}",
+      "acceptanceCriteria": "Scenario 1: Successful Registration\nGiven the user is on the registration page\nWhen the user enters a valid email and password\nAnd submits the form\nThen the account should be created successfully\nAnd the user should be redirected to the dashboard\n\nScenario 2: Duplicate Registration\nGiven the email already exists\nWhen the user tries to register\nThen the system should show \"Email already registered\n\nScenario 3: Successful Login\nGiven the user is registered\nWhen the user enters valid credentials\nThen the user should be logged in\nAnd redirected to the dashboard\n\nScenario 4: Invalid Login\nGiven the user enters incorrect credentials\nThen the system should display \"Invalid email or password\"\n\nScenario 5: Input Validation\nGiven the user enters invalid email or empty fields\nThen validation errors should be displayed\n\nScenario 6: Too Many Login Attempts\nGiven the user fails login 5 times\nThen the account should be temporarily locked for 10 minutes",
+      "descriptionFields": {
+        "includes": [
+          "User Registration",
+          "User Login",
+          "Input validation",
+          "Error handling",
+          "Session management"
+        ],
+        "subtasks": [
+          "Create registration API",
+          "Create login API",
+          "Implement password hashing (bcrypt)",
+          "Implement JWT authentication",
+          "Create login & registration UI",
+          "Add validation and error handling",
+          "Write unit and integration test"
+        ],
+        "definitionOfDoneItems": [
+          "Registration and login APIs implemented",
+          "Password hashing using bcrypt",
+          "JWT authentication implemented",
+          "UI forms created and validated",
+          "Unit and integration tests passing",
+          "Code reviewed and merged",
+          "Feature deployed to staging environment"
+        ],
+        "technicalNotes": {
+          "backend": [
+            "POST /api/auth/register → create user",
+            "POST /api/auth/login → authenticate user",
+            "Use bcrypt for password hashing",
+            "Use JWT for authentication"
+          ],
+          "frontend": [
+            "Create registration and login forms",
+            "Validate inputs (email format, password length)",
+            "Handle API responses and errors"
+          ],
+          "security": [
+            "Implement rate limiting (max 5 login attempts)",
+            "Use HTTPS",
+            "Token expiry: 30 minutes",
+            "Input sanitization required"
+          ],
+          "database": [
+            "Users table/collection with fields:",
+            "email, password (hashed), createdAt, updatedAt"
+          ]
+        }
+      },
+      "repository": {
+        "primary": null,
+        "references": []
+      },
+      "ticket": {
+        "key": "KAN-13",
+        "id": "10092",
+        "projectKey": "KAN",
+        "issueType": "Story",
+        "status": "To Do",
+        "priority": "High",
+        "assignee": "Prayag Choudhary",
+        "labels": [
+          "backend"
+        ]
+      },
+      "pipeline": {
+        "triggerEvent": "jira:issue_updated",
+        "triggerReasons": [],
+        "validationPassed": true,
+        "automationStarted": false,
+        "receivedAt": "2026-03-20T05:49:11.158Z"
+      }
+    },
+    "trace": {
+      "generatedAt": "2026-03-20T05:49:11.159Z",
+      "event": "jira:issue_updated",
+      "issueKey": "KAN-13"
+    }
+  }
+}
