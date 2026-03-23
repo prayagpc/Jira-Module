@@ -1,0 +1,238 @@
+{
+  "capturedAt": "2026-03-23T07:45:26.423Z",
+  "headers": {
+    "content-type": "application/json; charset=UTF-8",
+    "user-agent": "Atlassian Webhook HTTP Client",
+    "x-atlassian-webhook-identifier": "2926965618631875648",
+    "x-atlassian-webhook-flow": "Primary"
+  },
+  "payload": {
+    "timestamp": 1774251925294,
+    "webhookEvent": "jira:issue_updated",
+    "issue_event_type_name": "issue_updated",
+    "user": {
+      "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+      "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+      "avatarUrls": {
+        "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+        "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+        "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+        "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+      },
+      "displayName": "Prayag Choudhary",
+      "active": true,
+      "timeZone": "Asia/Calcutta",
+      "accountType": "atlassian"
+    },
+    "issue": {
+      "id": "10092",
+      "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10092",
+      "key": "KAN-13",
+      "fields": {
+        "statuscategorychangedate": "2026-03-20T10:41:07.808+0530",
+        "issuetype": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10008",
+          "id": "10008",
+          "description": "Stories track functionality or features expressed as user goals.",
+          "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+          "name": "Story",
+          "subtask": false,
+          "avatarId": 10315,
+          "entityId": "3b5482e1-ce8c-4d51-99ad-8ae325b6d3e4",
+          "hierarchyLevel": 0
+        },
+        "components": [],
+        "timespent": null,
+        "timeoriginalestimate": null,
+        "project": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/project/10001",
+          "id": "10001",
+          "key": "KAN",
+          "name": "My Software Team",
+          "projectTypeKey": "software",
+          "simplified": true,
+          "avatarUrls": {
+            "48x48": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411",
+            "24x24": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411?size=small",
+            "16x16": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411?size=xsmall",
+            "32x32": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411?size=medium"
+          }
+        },
+        "description": "This feature enables users to create an account (registration)\nand authenticate (login) using email and password.\n\nThe system must validate user input, securely store credentials,\nand provide a secure authentication mechanism using tokens\n\nThis includes:\n\n||Field||Value|| ||\n|Issue Type|Story| |\n|Summary|User should be able to register and login using email and password| |\n|Epic|User Authentication System| |\n|Priority|High| |\n|Story Points|8| |\n|Status|To Do| |\n|Assignee|Backend Developer| |\n|Reporter|Product Manager| |\n|Sprint|Sprint 15| |\n|Labels|authentication, login, registration, security| |\n|Component|Authentication Service| |\n|Due Date|30 March 2026| |\n|GitHub Repo|[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service]| |\n\n* User Registration\n* User Login\n* Input validation\n* Error handling\n* Session management\n\n\n\n*Acceptance Criteria:*\n\nScenario 1: Successful Registration\nGiven the user is on the registration page\nWhen the user enters a valid email and password\nAnd submits the form\nThen the account should be created successfully\nAnd the user should be redirected to the dashboards\n\nScenario 2: Duplicate Registration\nGiven the email already exists\nWhen the user tries to register\nThen the system should show \"Email already registered\n\nScenario 3: Successful Login\nGiven the user is registered\nWhen the user enters valid credentials\nThen the user should be logged in\nAnd redirected to the dashboard\n\nScenario 4: Invalid Login\nGiven the user enters incorrect credentials\nThen the system should display \"Invalid email or password\"\n\nScenario 5: Input Validation\nGiven the user enters invalid email or empty fields\nThen validation errors should be displayed\n\nScenario 6: Too Many Login Attempts\nGiven the user fails login 5 times\nThen the account should be temporarily locked for 10 minutes\n\n\n\nh2. Definition of Done (DoD)\n\n* Registration and login APIs implemented\n* Password hashing using bcrypt\n* JWT authentication implemented\n* UI forms created and validated\n* Unit and integration tests passing\n* Code reviewed and merged\n* Feature deployed to staging environment\n\nh2. Technical Notes:- \n\nBackend:\n\n* POST /api/auth/register → create user\n* POST /api/auth/login → authenticate user\n* Use bcrypt for password hashing\n* Use JWT for authentication\n\nFrontend:\n\n* Create registration and login forms\n* Validate inputs (email format, password length)\n* Handle API responses and errors\n\nSecurity:\n\n* Implement rate limiting (max 5 login attempts)\n* Use HTTPS\n* Token expiry: 30 minutes\n* Input sanitization required\n\nDatabase:\n\n* Users table/collection with fields:\nemail, password (hashed), createdAt, updatedAt\n\n\n\nh2. Subtasks\n\n{code:javascript}1. Create registration API\n2. Create login API\n3. Implement password hashing (bcrypt)\n4. Implement JWT authentication\n5. Create login & registration UI\n6. Add validation and error handling\n7. Write unit and integration test{code}",
+        "fixVersions": [],
+        "statusCategory": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+          "id": 2,
+          "key": "new",
+          "colorName": "blue-gray",
+          "name": "New"
+        },
+        "aggregatetimespent": null,
+        "resolution": null,
+        "customfield_10036": null,
+        "timetracking": {},
+        "customfield_10015": "2026-03-19",
+        "security": null,
+        "attachment": [],
+        "aggregatetimeestimate": null,
+        "resolutiondate": null,
+        "workratio": -1,
+        "summary": "User should be able to register and login using email and password",
+        "issuerestriction": {
+          "issuerestrictions": {},
+          "shouldDisplay": true
+        },
+        "watches": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issue/KAN-13/watchers",
+          "watchCount": 1,
+          "isWatching": true
+        },
+        "lastViewed": "2026-03-23T13:07:15.369+0530",
+        "creator": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+          "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+          "avatarUrls": {
+            "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+          },
+          "displayName": "Prayag Choudhary",
+          "active": true,
+          "timeZone": "Asia/Calcutta",
+          "accountType": "atlassian"
+        },
+        "subtasks": [
+          {
+            "id": "10094",
+            "key": "KAN-14",
+            "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10094",
+            "fields": {
+              "summary": "Create registration API",
+              "status": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/status/10004",
+                "description": "",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/priority/3",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/medium_new.svg",
+                "name": "Medium",
+                "id": "3"
+              },
+              "issuetype": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10006",
+                "id": "10006",
+                "description": "Subtasks track small pieces of work that are part of a larger task.",
+                "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+                "name": "Subtask",
+                "subtask": true,
+                "avatarId": 10316,
+                "entityId": "42493d52-d036-4da8-88b8-7a46a589e68b",
+                "hierarchyLevel": -1
+              }
+            }
+          }
+        ],
+        "created": "2026-03-20T10:41:07.033+0530",
+        "reporter": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+          "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+          "avatarUrls": {
+            "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+          },
+          "displayName": "Prayag Choudhary",
+          "active": true,
+          "timeZone": "Asia/Calcutta",
+          "accountType": "atlassian"
+        },
+        "customfield_10021": null,
+        "aggregateprogress": {
+          "progress": 0,
+          "total": 0
+        },
+        "priority": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/priority/2",
+          "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/high_new.svg",
+          "name": "High",
+          "id": "2"
+        },
+        "customfield_10001": null,
+        "labels": [
+          "backend"
+        ],
+        "environment": null,
+        "customfield_10019": "0|i0004v:",
+        "timeestimate": null,
+        "aggregatetimeoriginalestimate": null,
+        "versions": [],
+        "duedate": "2026-03-20",
+        "progress": {
+          "progress": 0,
+          "total": 0
+        },
+        "votes": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issue/KAN-13/votes",
+          "votes": 0,
+          "hasVoted": false
+        },
+        "issuelinks": [],
+        "assignee": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+          "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+          "avatarUrls": {
+            "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+          },
+          "displayName": "Prayag Choudhary",
+          "active": true,
+          "timeZone": "Asia/Calcutta",
+          "accountType": "atlassian"
+        },
+        "updated": "2026-03-23T13:15:25.294+0530",
+        "status": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/status/10004",
+          "description": "",
+          "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+          "name": "To Do",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "New"
+          }
+        }
+      }
+    },
+    "changelog": {
+      "id": "10164",
+      "items": [
+        {
+          "field": "description",
+          "fieldtype": "jira",
+          "fieldId": "description",
+          "from": null,
+          "fromString": "This feature enables users to create an account (registration)\nand authenticate (login) using email and password.\n\nThe system must validate user input, securely store credentials,\nand provide a secure authentication mechanism using tokens\n\nThis includes:\n\n* User Registration\n* User Login\n* Input validation\n* Error handling\n* Session management\n\n\n\n*Acceptance Criteria:*\n\nScenario 1: Successful Registration\nGiven the user is on the registration page\nWhen the user enters a valid email and password\nAnd submits the form\nThen the account should be created successfully\nAnd the user should be redirected to the dashboards\n\nScenario 2: Duplicate Registration\nGiven the email already exists\nWhen the user tries to register\nThen the system should show \"Email already registered\n\nScenario 3: Successful Login\nGiven the user is registered\nWhen the user enters valid credentials\nThen the user should be logged in\nAnd redirected to the dashboard\n\nScenario 4: Invalid Login\nGiven the user enters incorrect credentials\nThen the system should display \"Invalid email or password\"\n\nScenario 5: Input Validation\nGiven the user enters invalid email or empty fields\nThen validation errors should be displayed\n\nScenario 6: Too Many Login Attempts\nGiven the user fails login 5 times\nThen the account should be temporarily locked for 10 minutes\n\n\n\nh2. Definition of Done (DoD)\n\n* Registration and login APIs implemented\n* Password hashing using bcrypt\n* JWT authentication implemented\n* UI forms created and validated\n* Unit and integration tests passing\n* Code reviewed and merged\n* Feature deployed to staging environment\n\nh2. Technical Notes:- \n\nBackend:\n\n* POST /api/auth/register → create user\n* POST /api/auth/login → authenticate user\n* Use bcrypt for password hashing\n* Use JWT for authentication\n\nFrontend:\n\n* Create registration and login forms\n* Validate inputs (email format, password length)\n* Handle API responses and errors\n\nSecurity:\n\n* Implement rate limiting (max 5 login attempts)\n* Use HTTPS\n* Token expiry: 30 minutes\n* Input sanitization required\n\nDatabase:\n\n* Users table/collection with fields:\nemail, password (hashed), createdAt, updatedAt\n\n\n\nh2. Subtasks\n\n{code:javascript}1. Create registration API\n2. Create login API\n3. Implement password hashing (bcrypt)\n4. Implement JWT authentication\n5. Create login & registration UI\n6. Add validation and error handling\n7. Write unit and integration test{code}",
+          "to": null,
+          "toString": "This feature enables users to create an account (registration)\nand authenticate (login) using email and password.\n\nThe system must validate user input, securely store credentials,\nand provide a secure authentication mechanism using tokens\n\nThis includes:\n\n||Field||Value|| ||\n|Issue Type|Story| |\n|Summary|User should be able to register and login using email and password| |\n|Epic|User Authentication System| |\n|Priority|High| |\n|Story Points|8| |\n|Status|To Do| |\n|Assignee|Backend Developer| |\n|Reporter|Product Manager| |\n|Sprint|Sprint 15| |\n|Labels|authentication, login, registration, security| |\n|Component|Authentication Service| |\n|Due Date|30 March 2026| |\n|GitHub Repo|[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service]| |\n\n* User Registration\n* User Login\n* Input validation\n* Error handling\n* Session management\n\n\n\n*Acceptance Criteria:*\n\nScenario 1: Successful Registration\nGiven the user is on the registration page\nWhen the user enters a valid email and password\nAnd submits the form\nThen the account should be created successfully\nAnd the user should be redirected to the dashboards\n\nScenario 2: Duplicate Registration\nGiven the email already exists\nWhen the user tries to register\nThen the system should show \"Email already registered\n\nScenario 3: Successful Login\nGiven the user is registered\nWhen the user enters valid credentials\nThen the user should be logged in\nAnd redirected to the dashboard\n\nScenario 4: Invalid Login\nGiven the user enters incorrect credentials\nThen the system should display \"Invalid email or password\"\n\nScenario 5: Input Validation\nGiven the user enters invalid email or empty fields\nThen validation errors should be displayed\n\nScenario 6: Too Many Login Attempts\nGiven the user fails login 5 times\nThen the account should be temporarily locked for 10 minutes\n\n\n\nh2. Definition of Done (DoD)\n\n* Registration and login APIs implemented\n* Password hashing using bcrypt\n* JWT authentication implemented\n* UI forms created and validated\n* Unit and integration tests passing\n* Code reviewed and merged\n* Feature deployed to staging environment\n\nh2. Technical Notes:- \n\nBackend:\n\n* POST /api/auth/register → create user\n* POST /api/auth/login → authenticate user\n* Use bcrypt for password hashing\n* Use JWT for authentication\n\nFrontend:\n\n* Create registration and login forms\n* Validate inputs (email format, password length)\n* Handle API responses and errors\n\nSecurity:\n\n* Implement rate limiting (max 5 login attempts)\n* Use HTTPS\n* Token expiry: 30 minutes\n* Input sanitization required\n\nDatabase:\n\n* Users table/collection with fields:\nemail, password (hashed), createdAt, updatedAt\n\n\n\nh2. Subtasks\n\n{code:javascript}1. Create registration API\n2. Create login API\n3. Implement password hashing (bcrypt)\n4. Implement JWT authentication\n5. Create login & registration UI\n6. Add validation and error handling\n7. Write unit and integration test{code}"
+        }
+      ]
+    }
+  }
+}

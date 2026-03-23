@@ -103,8 +103,33 @@ function extractListItems(text, options = {}) {
 
   const lines = value.split('\n').map((line) => line.trim());
   const items = [];
+  let activeTableHeader = null;
   for (const line of lines) {
     if (!line) continue;
+
+    const tableCells = parseTableCells(line);
+    if (tableCells) {
+      if (isTableDividerRow(tableCells)) continue;
+
+      const isHeader = tableCells.some((cell) => /[A-Za-z]/.test(cell));
+      if (isHeader && !activeTableHeader) {
+        activeTableHeader = tableCells;
+        continue;
+      }
+
+      if (activeTableHeader && activeTableHeader.length === tableCells.length) {
+        const mapped = tableCells
+          .map((cell, index) => `${activeTableHeader[index]}: ${cell}`)
+          .filter((entry) => !/:\s*$/.test(entry));
+        if (mapped.length > 0) items.push(mapped.join('; '));
+      } else {
+        items.push(tableCells.join(' | '));
+      }
+      continue;
+    }
+
+    activeTableHeader = null;
+
     const listMatch = /^(?:[-*]\s+|\d+[.)]\s+|\[[ xX]\]\s+)(.+)$/.exec(line);
     if (listMatch) {
       items.push(listMatch[1].trim());
@@ -114,6 +139,31 @@ function extractListItems(text, options = {}) {
   }
 
   return normalizeStringList(items);
+}
+
+function parseTableCells(line) {
+  const value = String(line ?? '').trim();
+  if (!value) return null;
+
+  if (value.startsWith('||') && value.endsWith('||')) {
+    const cells = value
+      .split('||')
+      .map((cell) => cell.trim())
+      .filter(Boolean);
+    return cells.length > 0 ? cells : null;
+  }
+
+  if (!value.includes('|')) return null;
+  const cells = value
+    .split('|')
+    .map((cell) => cell.trim())
+    .filter(Boolean);
+  return cells.length > 1 ? cells : null;
+}
+
+function isTableDividerRow(cells) {
+  if (!Array.isArray(cells) || cells.length === 0) return false;
+  return cells.every((cell) => /^:?-{3,}:?$/.test(cell));
 }
 
 function extractSubtasksFromDescription(description) {
@@ -151,18 +201,98 @@ function extractDescriptionFields(description, acceptanceCriteria) {
 function contentToString(node) {
   if (!node) return '';
   if (typeof node === 'string') return node;
-  if (Array.isArray(node.content)) return node.content.map(contentToString).join('');
+  if (Array.isArray(node.content)) {
+    const type = String(node.type ?? '');
+
+    if (type === 'hardBreak') return '\n';
+
+    if (type === 'table') {
+      return renderAdfTable(node);
+    }
+
+    if (type === 'tableRow') {
+      const cells = node.content
+        .map((cell) => normalizeInlineText(contentToString(cell)))
+        .filter(Boolean);
+      return cells.join(' | ');
+    }
+
+    if (type === 'tableCell' || type === 'tableHeader') {
+      return node.content.map(contentToString).join(' ').trim();
+    }
+
+    if (type === 'paragraph' || type === 'heading' || type === 'codeBlock') {
+      const text = node.content.map(contentToString).join('').trim();
+      return text ? `${text}\n` : '';
+    }
+
+    if (type === 'bulletList' || type === 'orderedList') {
+      const items = node.content
+        .map((item, index) => {
+          const text = normalizeMultilineText(contentToString(item)).replace(/\n+/g, ' ').trim();
+          if (!text) return '';
+          const prefix = type === 'orderedList' ? `${index + 1}. ` : '- ';
+          return `${prefix}${text}`;
+        })
+        .filter(Boolean);
+      return items.length > 0 ? `${items.join('\n')}\n` : '';
+    }
+
+    if (type === 'listItem') {
+      return node.content.map(contentToString).join(' ').trim();
+    }
+
+    return node.content.map(contentToString).join('');
+  }
   if (node.text) return node.text;
   return '';
+}
+
+function renderAdfTable(node) {
+  const rows = Array.isArray(node?.content)
+    ? node.content.filter((row) => row?.type === 'tableRow')
+    : [];
+  if (rows.length === 0) return '';
+
+  const parsedRows = rows
+    .map((row) => {
+      const cells = Array.isArray(row?.content)
+        ? row.content
+            .filter((cell) => cell?.type === 'tableCell' || cell?.type === 'tableHeader')
+            .map((cell) => normalizeInlineText(contentToString(cell)).replace(/\|/g, '\\|'))
+        : [];
+      return cells.length > 0 ? cells : null;
+    })
+    .filter(Boolean);
+
+  if (parsedRows.length === 0) return '';
+
+  const header = parsedRows[0];
+  const hasHeader = Array.isArray(rows[0]?.content) && rows[0].content.some((cell) => cell?.type === 'tableHeader');
+  const lines = [];
+
+  if (hasHeader) {
+    lines.push(`| ${header.join(' | ')} |`);
+    lines.push(`| ${header.map(() => '---').join(' | ')} |`);
+    for (const row of parsedRows.slice(1)) {
+      lines.push(`| ${row.join(' | ')} |`);
+    }
+  } else {
+    for (const row of parsedRows) {
+      lines.push(`| ${row.join(' | ')} |`);
+    }
+  }
+
+  return `${lines.join('\n')}\n`;
 }
 
 function getTextField(value) {
   if (typeof value === 'string') return value;
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   if (Array.isArray(value)) {
-    return value.map((entry) => getTextField(entry)).filter(Boolean).join('\n').trim();
+    return normalizeMultilineText(value.map((entry) => getTextField(entry)).filter(Boolean).join('\n'));
   }
-  if (value?.content) return contentToString(value);
+  if (value?.content) return normalizeMultilineText(contentToString(value));
   if (typeof value?.text === 'string') return value.text;
   if (typeof value?.value === 'string') return value.value;
   return '';
