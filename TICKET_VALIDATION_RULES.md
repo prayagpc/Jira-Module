@@ -15,6 +15,8 @@ Automation starts only when both conditions are true:
   - `github.com`
   - `gitlab.com`
   - `bitbucket.org`
+- If no repository URL is present, automation still accepts tickets that include at least one
+  document link or Jira attachment.
 - Description is required and must be clear:
   - minimum length: `40` characters
   - at least `8` words

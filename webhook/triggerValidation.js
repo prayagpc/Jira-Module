@@ -89,9 +89,16 @@ export function validateTicket(userStory, config) {
     ? userStory.repositoryReferences
     : [];
   const validRepositoryReferences = repositoryReferences.filter(isValidRepositoryUrl);
+  const documentReferences = Array.isArray(userStory?.documentReferences)
+    ? userStory.documentReferences
+    : [];
+  const attachments = Array.isArray(userStory?.attachments)
+    ? userStory.attachments
+    : [];
+  const hasSupportingReferences = documentReferences.length > 0 || attachments.length > 0;
 
-  if (config?.requireRepositoryReference && validRepositoryReferences.length === 0) {
-    errors.push('Missing valid repository reference (GitHub/GitLab/Bitbucket URL).');
+  if (config?.requireRepositoryReference && validRepositoryReferences.length === 0 && !hasSupportingReferences) {
+    errors.push('Missing valid repository reference or supporting document/attachment.');
   }
 
   if (config?.requireDescription && !hasClearDescription(userStory?.description, config?.minDescriptionLength ?? 40)) {
@@ -122,6 +129,8 @@ export function validateTicket(userStory, config) {
     checks: {
       labels,
       validRepositoryReferences,
+      supportingDocumentReferences: documentReferences,
+      attachmentCount: attachments.length,
       descriptionLength: String(userStory?.description ?? '').trim().length,
       acceptanceCriteriaLength: String(userStory?.acceptanceCriteria ?? '').trim().length,
       matchedAllowedLabels: Array.from(labelSet).filter((label) => allowedLabelSet.has(label)),

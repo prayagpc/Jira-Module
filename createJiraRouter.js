@@ -174,8 +174,7 @@ export function createJiraRouter(options) {
         if (full) issue = full;
       }
 
-      const toUserStory = jiraClient?.toUserStory ?? (() => ({}));
-      const enrichedUserStory = toUserStory(issue);
+      const enrichedUserStory = extractCoreTicketFromWebhookIssue(issue);
       const userStory = cleanAndNormalizeTicketData(enrichedUserStory?.key ? enrichedUserStory : payloadTicket);
 
       const validationDecision = validation?.enabled === false

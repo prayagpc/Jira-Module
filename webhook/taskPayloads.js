@@ -23,7 +23,12 @@ export function createStructuredTaskObject(ticket, context = {}) {
     repository: {
       primary: ticket?.primaryRepository || null,
       references: Array.isArray(ticket?.repositoryReferences) ? ticket.repositoryReferences : [],
+      documents: Array.isArray(ticket?.documentReferences) ? ticket.documentReferences : [],
+      attachments: Array.isArray(ticket?.attachments) ? ticket.attachments : [],
     },
+    customFields: ticket?.customFields && typeof ticket.customFields === 'object'
+      ? ticket.customFields
+      : {},
     ticket: {
       key: ticket?.key || '',
       id: ticket?.id || '',

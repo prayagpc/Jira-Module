@@ -298,6 +298,111 @@ function getTextField(value) {
   return '';
 }
 
+function normalizeDocumentUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  const cleaned = String(url).trim().replace(/[),.;]+$/, '');
+  if (!/^https?:\/\//i.test(cleaned)) return null;
+  return cleaned;
+}
+
+function extractDocumentReferences(fields, description) {
+  const refs = new Set();
+
+  function addFromText(text) {
+    if (!text || typeof text !== 'string') return;
+
+    const markdownLinkRegex = /\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/g;
+    let match = markdownLinkRegex.exec(text);
+    while (match) {
+      const url = normalizeDocumentUrl(match[1]);
+      if (url) refs.add(url);
+      match = markdownLinkRegex.exec(text);
+    }
+
+    const plainUrlRegex = /https?:\/\/[^\s|\]]+/g;
+    const plainMatches = text.match(plainUrlRegex) ?? [];
+    for (const candidate of plainMatches) {
+      const url = normalizeDocumentUrl(candidate);
+      if (url) refs.add(url);
+    }
+  }
+
+  addFromText(description);
+  for (const value of Object.values(fields ?? {})) {
+    if (typeof value === 'string') {
+      addFromText(value);
+      continue;
+    }
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        if (typeof entry === 'string') addFromText(entry);
+      }
+      continue;
+    }
+    const textValue = getTextField(value);
+    if (textValue) addFromText(textValue);
+  }
+
+  return Array.from(refs);
+}
+
+function extractAttachmentMetadata(fields) {
+  const attachments = Array.isArray(fields?.attachment) ? fields.attachment : [];
+  return attachments
+    .map((attachment) => ({
+      id: normalizeInlineText(attachment?.id),
+      fileName: normalizeInlineText(attachment?.filename),
+      mimeType: normalizeInlineText(attachment?.mimeType),
+      size: Number.isFinite(Number(attachment?.size)) ? Number(attachment.size) : null,
+      contentUrl: normalizeDocumentUrl(attachment?.content),
+      thumbnailUrl: normalizeDocumentUrl(attachment?.thumbnail),
+      author: normalizeInlineText(attachment?.author?.displayName || attachment?.author?.accountId) || null,
+      createdAt: normalizeInlineText(attachment?.created) || null,
+    }))
+    .filter((attachment) => attachment.id || attachment.fileName || attachment.contentUrl);
+}
+
+function extractCustomFields(fields, fieldNames = {}) {
+  const result = {};
+  for (const [key, value] of Object.entries(fields ?? {})) {
+    if (!/^customfield_\d+$/i.test(String(key))) continue;
+
+    const displayName = normalizeInlineText(fieldNames?.[key]) || key;
+    const textValue = getTextField(value);
+    if (textValue) {
+      result[displayName] = textValue;
+      continue;
+    }
+
+    if (Array.isArray(value)) {
+      const values = normalizeStringList(value.map((entry) => getTextField(entry)).filter(Boolean));
+      result[displayName] = values;
+      continue;
+    }
+
+    if (value && typeof value === 'object') {
+      if (typeof value.name === 'string') {
+        result[displayName] = normalizeInlineText(value.name);
+        continue;
+      }
+      if (typeof value.value === 'string') {
+        result[displayName] = normalizeInlineText(value.value);
+        continue;
+      }
+      if (typeof value.id === 'string' || typeof value.id === 'number') {
+        result[displayName] = String(value.id);
+        continue;
+      }
+    }
+
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      result[displayName] = value;
+    }
+  }
+
+  return result;
+}
+
 function normalizeRepoUrl(url) {
   if (!url) return null;
   const cleaned = String(url).trim().replace(/[),.;]+$/, '');
@@ -344,10 +449,16 @@ function extractRepositoryReferences(fields, description) {
   return Array.from(refs);
 }
 
-function getAcceptanceCriteria(fields, description) {
+function getAcceptanceCriteria(fields, description, fieldNames = {}) {
+  const isAcceptanceLike = (keyOrName) => {
+    const token = String(keyOrName ?? '').toLowerCase();
+    return token.includes('acceptance') || token.includes('done criteria') || token.includes('definition of done');
+  };
+
   for (const [key, value] of Object.entries(fields ?? {})) {
-    const token = String(key).toLowerCase();
-    if (token.includes('acceptance') || token.includes('done criteria') || token.includes('definition of done')) {
+    const keyLower = (key || '').toLowerCase();
+    const displayName = fieldNames?.[key] ?? '';
+    if (isAcceptanceLike(keyLower) || isAcceptanceLike(displayName)) {
       const text = getTextField(value).trim();
       if (text) return text;
     }
@@ -436,10 +547,14 @@ function classifyTaskType(ticket) {
 
 export function extractCoreTicketFromWebhookIssue(issue) {
   const fields = issue?.fields ?? {};
+  const fieldNames = issue?.names ?? {};
   const description = getTextField(fields.description);
   const labels = Array.isArray(fields.labels) ? fields.labels : [];
-  const acceptanceCriteria = getAcceptanceCriteria(fields, description);
+  const acceptanceCriteria = getAcceptanceCriteria(fields, description, fieldNames);
   const repositoryReferences = extractRepositoryReferences(fields, description);
+  const documentReferences = extractDocumentReferences(fields, description);
+  const attachments = extractAttachmentMetadata(fields);
+  const customFields = extractCustomFields(fields, fieldNames);
   const descriptionFields = extractDescriptionFields(description, acceptanceCriteria);
 
   return {
@@ -458,6 +573,9 @@ export function extractCoreTicketFromWebhookIssue(issue) {
     priority: fields.priority?.name ?? null,
     assignee: fields.assignee?.displayName ?? fields.assignee?.accountId ?? null,
     repositoryReferences,
+    documentReferences,
+    attachments,
+    customFields,
     automationFields: {
       ticketId: issue?.key ?? '',
       title: fields.summary ?? '',
@@ -466,6 +584,9 @@ export function extractCoreTicketFromWebhookIssue(issue) {
       acceptanceCriteria,
       subtasks: descriptionFields.subtasks,
       repositoryReferences,
+      documentReferences,
+      attachments,
+      customFields,
     },
   };
 }
@@ -486,6 +607,26 @@ export function cleanAndNormalizeTicketData(ticket) {
     priority: normalizeInlineText(ticket?.priority) || null,
     assignee: normalizeInlineText(ticket?.assignee) || null,
     repositoryReferences: normalizeRepositoryList(ticket?.repositoryReferences),
+    documentReferences: normalizeStringList(ticket?.documentReferences),
+    attachments: Array.isArray(ticket?.attachments)
+      ? ticket.attachments
+          .map((attachment) => ({
+            id: normalizeInlineText(attachment?.id),
+            fileName: normalizeInlineText(attachment?.fileName),
+            mimeType: normalizeInlineText(attachment?.mimeType),
+            size: Number.isFinite(Number(attachment?.size)) ? Number(attachment.size) : null,
+            contentUrl: normalizeDocumentUrl(attachment?.contentUrl),
+            thumbnailUrl: normalizeDocumentUrl(attachment?.thumbnailUrl),
+            author: normalizeInlineText(attachment?.author) || null,
+            createdAt: normalizeInlineText(attachment?.createdAt) || null,
+          }))
+          .filter((attachment) => attachment.id || attachment.fileName || attachment.contentUrl)
+      : [],
+    customFields: ticket?.customFields && typeof ticket.customFields === 'object'
+      ? Object.fromEntries(
+          Object.entries(ticket.customFields).filter(([key]) => normalizeInlineText(key))
+        )
+      : {},
     descriptionFields: {
       subtasks: normalizeStringList(ticket?.descriptionFields?.subtasks),
       acceptanceCriteriaText: normalizeMultilineText(ticket?.descriptionFields?.acceptanceCriteriaText),
@@ -514,6 +655,9 @@ export function cleanAndNormalizeTicketData(ticket) {
     subtasks: normalized.descriptionFields.subtasks,
     definitionOfDoneItems: normalized.descriptionFields.definitionOfDoneItems,
     repositoryReferences: normalized.repositoryReferences,
+    documentReferences: normalized.documentReferences,
+    attachments: normalized.attachments,
+    customFields: normalized.customFields,
     primaryRepository: normalized.primaryRepository,
     taskClassification: normalized.taskClassification,
   };
