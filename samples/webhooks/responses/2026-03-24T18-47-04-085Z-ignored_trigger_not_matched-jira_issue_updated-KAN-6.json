@@ -1,0 +1,204 @@
+{
+  "capturedAt": "2026-03-24T18:47:04.085Z",
+  "statusCode": 200,
+  "outcome": "ignored_trigger_not_matched",
+  "event": "jira:issue_updated",
+  "issueKey": "KAN-6",
+  "response": {
+    "received": true,
+    "ignored": true,
+    "reason": "Trigger rule not matched",
+    "event": "jira:issue_updated",
+    "issueKey": "KAN-6",
+    "payloadTicket": {
+      "key": "KAN-6",
+      "id": "10016",
+      "ticketId": "KAN-6",
+      "summary": "Implement User Login Featuree",
+      "title": "Implement User Login Featuree",
+      "description": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link]\n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link]",
+      "acceptanceCriteria": "# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess",
+      "labels": [],
+      "type": "Story",
+      "projectKey": "KAN",
+      "status": "In Progress",
+      "priority": "Medium",
+      "assignee": null,
+      "repositoryReferences": [
+        "https://github.com/example-org/auth-service",
+        "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+      ],
+      "documentReferences": [
+        "https://github.com/example-org/auth-service",
+        "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+      ],
+      "attachments": [],
+      "customFields": {
+        "customfield_10019": "0|i0003b:"
+      },
+      "descriptionFields": {
+        "subtasks": [],
+        "acceptanceCriteriaText": "# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess",
+        "includes": [],
+        "definitionOfDoneText": "",
+        "definitionOfDoneItems": [],
+        "technicalNotesText": "Authentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link]\n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link]",
+        "backendNotes": [
+          "POST /api/auth/login"
+        ],
+        "frontendNotes": [],
+        "securityNotes": [
+          "Use HTTPS",
+          "Implement rate limitingg",
+          "GitHub References",
+          "Repository:"
+        ],
+        "databaseNotes": []
+      },
+      "primaryRepository": "https://github.com/example-org/auth-service",
+      "taskClassification": "feature",
+      "automationFields": {
+        "ticketId": "KAN-6",
+        "title": "Implement User Login Featuree",
+        "description": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link]\n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link]",
+        "labels": [],
+        "acceptanceCriteria": "# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess",
+        "subtasks": [],
+        "definitionOfDoneItems": [],
+        "repositoryReferences": [
+          "https://github.com/example-org/auth-service",
+          "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+        ],
+        "documentReferences": [
+          "https://github.com/example-org/auth-service",
+          "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+        ],
+        "attachments": [],
+        "customFields": {
+          "customfield_10019": "0|i0003b:"
+        },
+        "primaryRepository": "https://github.com/example-org/auth-service",
+        "taskClassification": "feature"
+      }
+    },
+    "triggerReasons": [],
+    "llmResponse": {
+      "schemaVersion": "1.0",
+      "purpose": "llm-code-generation-input",
+      "status": {
+        "outcome": "ignored_trigger_not_matched",
+        "event": "jira:issue_updated",
+        "triggerMatched": false,
+        "validationPassed": true,
+        "automationStarted": false
+      },
+      "ticketContext": {
+        "issueKey": "KAN-6",
+        "issueType": "Story",
+        "projectKey": "KAN",
+        "summary": "Implement User Login Featuree",
+        "description": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link]\n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link]",
+        "labels": [],
+        "priority": "Medium",
+        "assignee": null
+      },
+      "repository": {
+        "primary": "https://github.com/example-org/auth-service",
+        "references": [
+          "https://github.com/example-org/auth-service",
+          "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+        ]
+      },
+      "requirements": {
+        "taskType": "feature",
+        "goal": "Implement the requested feature end-to-end with tests.",
+        "acceptanceCriteria": [
+          "User can enter email and password",
+          "Email format must be validated",
+          "Password field must be masked",
+          "Successful login redirects to dashboard",
+          "Invalid login shows error message",
+          "Login attempts limited to 5 per 10 minutes",
+          "System generates JWT token",
+          "Session expires after 30 minutess"
+        ],
+        "subtasks": [],
+        "constraints": [
+          "Respect existing project structure and coding conventions.",
+          "Add or update tests for new behavior or bug fixes.",
+          "Implement behavior exactly as requested in the ticket."
+        ],
+        "triggerReasons": []
+      },
+      "validation": {
+        "isValid": true,
+        "errors": [],
+        "failure": null
+      },
+      "taskObject": {
+        "taskId": "KAN-6",
+        "source": "jira-webhook",
+        "taskType": "feature",
+        "title": "Implement User Login Featuree",
+        "summary": "Implement User Login Featuree",
+        "description": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link]\n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link]",
+        "acceptanceCriteria": "# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess",
+        "descriptionFields": {
+          "includes": [],
+          "subtasks": [],
+          "definitionOfDoneItems": [],
+          "technicalNotes": {
+            "backend": [
+              "POST /api/auth/login"
+            ],
+            "frontend": [],
+            "security": [
+              "Use HTTPS",
+              "Implement rate limitingg",
+              "GitHub References",
+              "Repository:"
+            ],
+            "database": []
+          }
+        },
+        "repository": {
+          "primary": "https://github.com/example-org/auth-service",
+          "references": [
+            "https://github.com/example-org/auth-service",
+            "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+          ],
+          "documents": [
+            "https://github.com/example-org/auth-service",
+            "https://github.com/example-org/auth-service/blob/main/docs/auth-api.md"
+          ],
+          "attachments": []
+        },
+        "customFields": {
+          "customfield_10019": "0|i0003b:"
+        },
+        "ticket": {
+          "key": "KAN-6",
+          "id": "10016",
+          "projectKey": "KAN",
+          "issueType": "Story",
+          "status": "In Progress",
+          "priority": "Medium",
+          "assignee": null,
+          "labels": []
+        },
+        "pipeline": {
+          "triggerEvent": "jira:issue_updated",
+          "triggerReasons": [],
+          "validationPassed": true,
+          "automationStarted": false,
+          "receivedAt": "2026-03-24T18:47:04.084Z"
+        }
+      },
+      "trace": {
+        "generatedAt": "2026-03-24T18:47:04.085Z",
+        "event": "jira:issue_updated",
+        "issueKey": "KAN-6"
+      }
+    }
+  }
+}

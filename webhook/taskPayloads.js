@@ -61,7 +61,16 @@ function splitAcceptanceCriteria(text) {
     .filter(Boolean);
 
   if (lines.length === 0) return [value];
-  return lines;
+
+  const seen = new Set();
+  const uniqueLines = [];
+  for (const line of lines) {
+    if (seen.has(line)) continue;
+    seen.add(line);
+    uniqueLines.push(line);
+  }
+
+  return uniqueLines;
 }
 
 function deriveCodeGenerationGoal(taskType) {
@@ -103,35 +112,55 @@ export function buildLlmResponse({
       : 'Implement behavior exactly as requested in the ticket.',
   ];
 
+  const attachmentList = Array.isArray(sourceTask?.repository?.attachments)
+    ? sourceTask.repository.attachments
+    : [];
+
+  const compactTask = {
+    id: sourceTask?.taskId || issueKey || '',
+    type: sourceTask?.taskType || 'improvement',
+    title: sourceTask?.title || sourceTask?.summary || '',
+    description: sourceTask?.description || '',
+    acceptanceCriteria,
+    subtasks: sourceTask?.descriptionFields?.subtasks || [],
+    technicalNotes: sourceTask?.descriptionFields?.technicalNotes || {},
+    repository: {
+      primary: sourceTask?.repository?.primary || null,
+      references: sourceTask?.repository?.references || [],
+      documents: sourceTask?.repository?.documents || [],
+      attachments: attachmentList.map((attachment) => ({
+        id: attachment?.id || '',
+        fileName: attachment?.fileName || '',
+        mimeType: attachment?.mimeType || '',
+        size: Number.isFinite(Number(attachment?.size)) ? Number(attachment.size) : null,
+        contentUrl: attachment?.contentUrl || null,
+      })),
+    },
+    customFields: sourceTask?.customFields && typeof sourceTask.customFields === 'object'
+      ? sourceTask.customFields
+      : {},
+  };
+
   return {
     schemaVersion: '1.0',
     purpose: 'llm-code-generation-input',
-    status: {
-      outcome,
+    meta: {
+      issueKey: issueKey || sourceTask?.ticket?.key || sourceTask?.taskId || '',
       event,
+      outcome,
       triggerMatched: Boolean(triggerDecision?.shouldTrigger),
       validationPassed: Boolean(validationDecision?.isValid),
       automationStarted: Boolean(automationStarted),
-    },
-    ticketContext: {
-      issueKey: issueKey || sourceTask?.ticket?.key || sourceTask?.taskId || '',
       issueType: sourceTask?.ticket?.issueType || '',
       projectKey: sourceTask?.ticket?.projectKey || '',
-      summary: sourceTask?.summary || sourceTask?.title || '',
-      description: sourceTask?.description || '',
+      status: sourceTask?.ticket?.status || '',
       labels: sourceTask?.ticket?.labels || [],
       priority: sourceTask?.ticket?.priority || null,
       assignee: sourceTask?.ticket?.assignee || null,
     },
-    repository: {
-      primary: sourceTask?.repository?.primary || null,
-      references: sourceTask?.repository?.references || [],
-    },
-    requirements: {
-      taskType: sourceTask?.taskType || 'improvement',
+    task: {
+      ...compactTask,
       goal: deriveCodeGenerationGoal(sourceTask?.taskType || 'improvement'),
-      acceptanceCriteria,
-      subtasks: sourceTask?.descriptionFields?.subtasks || [],
       constraints,
       triggerReasons: triggerDecision?.reasons || [],
     },
@@ -140,11 +169,6 @@ export function buildLlmResponse({
       errors: validationDecision?.errors || [],
       failure: validationFailure || null,
     },
-    taskObject: sourceTask,
-    trace: {
-      generatedAt: new Date().toISOString(),
-      event,
-      issueKey: issueKey || '',
-    },
+    generatedAt: new Date().toISOString(),
   };
 }

@@ -1,0 +1,340 @@
+{
+  "capturedAt": "2026-03-24T18:47:04.056Z",
+  "headers": {
+    "content-type": "application/json; charset=UTF-8",
+    "user-agent": "Atlassian Webhook HTTP Client",
+    "x-atlassian-webhook-identifier": "1981892373076422730",
+    "x-atlassian-webhook-flow": "Primary"
+  },
+  "payload": {
+    "timestamp": 1774378023127,
+    "webhookEvent": "jira:issue_updated",
+    "issue_event_type_name": "issue_updated",
+    "user": {
+      "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+      "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+      "avatarUrls": {
+        "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+        "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+        "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+        "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+      },
+      "displayName": "Prayag Choudhary",
+      "active": true,
+      "timeZone": "Asia/Calcutta",
+      "accountType": "atlassian"
+    },
+    "issue": {
+      "id": "10016",
+      "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10016",
+      "key": "KAN-6",
+      "fields": {
+        "statuscategorychangedate": "2026-03-09T22:38:22.195+0530",
+        "issuetype": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10008",
+          "id": "10008",
+          "description": "Stories track functionality or features expressed as user goals.",
+          "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+          "name": "Story",
+          "subtask": false,
+          "avatarId": 10315,
+          "entityId": "3b5482e1-ce8c-4d51-99ad-8ae325b6d3e4",
+          "hierarchyLevel": 0
+        },
+        "parent": {
+          "id": "10014",
+          "key": "KAN-5",
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10014",
+          "fields": {
+            "summary": "Complete authentication module for the platform",
+            "status": {
+              "self": "https://prayagpc.atlassian.net/rest/api/2/status/10004",
+              "description": "",
+              "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+              "name": "To Do",
+              "id": "10004",
+              "statusCategory": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+                "id": 2,
+                "key": "new",
+                "colorName": "blue-gray",
+                "name": "To Do"
+              }
+            },
+            "priority": {
+              "self": "https://prayagpc.atlassian.net/rest/api/2/priority/3",
+              "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/medium_new.svg",
+              "name": "Medium",
+              "id": "3"
+            },
+            "issuetype": {
+              "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10005",
+              "id": "10005",
+              "description": "This epic covers login, signup, password reset,\nand session management for users.",
+              "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10307?size=medium",
+              "name": "User Authentication System",
+              "subtask": false,
+              "avatarId": 10307,
+              "entityId": "fde1687d-b521-4b81-9420-6b65fb21a108",
+              "hierarchyLevel": 1
+            }
+          }
+        },
+        "components": [],
+        "timespent": null,
+        "timeoriginalestimate": null,
+        "description": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link] \n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link] ",
+        "project": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/project/10001",
+          "id": "10001",
+          "key": "KAN",
+          "name": "My Software Team",
+          "projectTypeKey": "software",
+          "simplified": true,
+          "avatarUrls": {
+            "48x48": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411",
+            "24x24": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411?size=small",
+            "16x16": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411?size=xsmall",
+            "32x32": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10411?size=medium"
+          }
+        },
+        "fixVersions": [],
+        "statusCategory": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/4",
+          "id": 4,
+          "key": "indeterminate",
+          "colorName": "yellow",
+          "name": "In Progress"
+        },
+        "aggregatetimespent": null,
+        "resolution": null,
+        "customfield_10036": null,
+        "timetracking": {},
+        "customfield_10015": null,
+        "security": null,
+        "attachment": [],
+        "aggregatetimeestimate": null,
+        "resolutiondate": null,
+        "workratio": -1,
+        "summary": "Implement User Login Featuree",
+        "issuerestriction": {
+          "issuerestrictions": {},
+          "shouldDisplay": true
+        },
+        "lastViewed": "2026-03-25T00:16:51.114+0530",
+        "watches": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issue/KAN-6/watchers",
+          "watchCount": 1,
+          "isWatching": true
+        },
+        "creator": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+          "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+          "avatarUrls": {
+            "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+          },
+          "displayName": "Prayag Choudhary",
+          "active": true,
+          "timeZone": "Asia/Calcutta",
+          "accountType": "atlassian"
+        },
+        "subtasks": [
+          {
+            "id": "10022",
+            "key": "KAN-9",
+            "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10022",
+            "fields": {
+              "summary": "Create Login API",
+              "status": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/status/10004",
+                "description": "",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/priority/3",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/medium_new.svg",
+                "name": "Medium",
+                "id": "3"
+              },
+              "issuetype": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10006",
+                "id": "10006",
+                "description": "Subtasks track small pieces of work that are part of a larger task.",
+                "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+                "name": "Subtask",
+                "subtask": true,
+                "avatarId": 10316,
+                "entityId": "42493d52-d036-4da8-88b8-7a46a589e68b",
+                "hierarchyLevel": -1
+              }
+            }
+          },
+          {
+            "id": "10024",
+            "key": "KAN-10",
+            "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10024",
+            "fields": {
+              "summary": "Build Login UI",
+              "status": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/status/10004",
+                "description": "",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/priority/3",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/medium_new.svg",
+                "name": "Medium",
+                "id": "3"
+              },
+              "issuetype": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10006",
+                "id": "10006",
+                "description": "Subtasks track small pieces of work that are part of a larger task.",
+                "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+                "name": "Subtask",
+                "subtask": true,
+                "avatarId": 10316,
+                "entityId": "42493d52-d036-4da8-88b8-7a46a589e68b",
+                "hierarchyLevel": -1
+              }
+            }
+          },
+          {
+            "id": "10026",
+            "key": "KAN-11",
+            "self": "https://prayagpc.atlassian.net/rest/api/2/issue/10026",
+            "fields": {
+              "summary": "Implement Authentication Middleware",
+              "status": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/status/10004",
+                "description": "",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+                "name": "To Do",
+                "id": "10004",
+                "statusCategory": {
+                  "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "To Do"
+                }
+              },
+              "priority": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/priority/3",
+                "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/medium_new.svg",
+                "name": "Medium",
+                "id": "3"
+              },
+              "issuetype": {
+                "self": "https://prayagpc.atlassian.net/rest/api/2/issuetype/10006",
+                "id": "10006",
+                "description": "Subtasks track small pieces of work that are part of a larger task.",
+                "iconUrl": "https://prayagpc.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+                "name": "Subtask",
+                "subtask": true,
+                "avatarId": 10316,
+                "entityId": "42493d52-d036-4da8-88b8-7a46a589e68b",
+                "hierarchyLevel": -1
+              }
+            }
+          }
+        ],
+        "created": "2026-03-09T22:28:49.890+0530",
+        "reporter": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/user?accountId=712020%3A26f045d9-7f68-43e0-823d-7be472489c15",
+          "accountId": "712020:26f045d9-7f68-43e0-823d-7be472489c15",
+          "avatarUrls": {
+            "48x48": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "24x24": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "16x16": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png",
+            "32x32": "https://secure.gravatar.com/avatar/9d02d5d4f3b1267cfd3ef401c08727a6?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FPC-0.png"
+          },
+          "displayName": "Prayag Choudhary",
+          "active": true,
+          "timeZone": "Asia/Calcutta",
+          "accountType": "atlassian"
+        },
+        "customfield_10021": null,
+        "aggregateprogress": {
+          "progress": 0,
+          "total": 0
+        },
+        "priority": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/priority/3",
+          "iconUrl": "https://prayagpc.atlassian.net/images/icons/priorities/medium_new.svg",
+          "name": "Medium",
+          "id": "3"
+        },
+        "customfield_10001": null,
+        "labels": [],
+        "environment": null,
+        "customfield_10019": "0|i0003b:",
+        "timeestimate": null,
+        "aggregatetimeoriginalestimate": null,
+        "versions": [],
+        "duedate": null,
+        "progress": {
+          "progress": 0,
+          "total": 0
+        },
+        "votes": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/issue/KAN-6/votes",
+          "votes": 0,
+          "hasVoted": false
+        },
+        "issuelinks": [],
+        "assignee": null,
+        "updated": "2026-03-25T00:17:03.127+0530",
+        "status": {
+          "self": "https://prayagpc.atlassian.net/rest/api/2/status/10005",
+          "description": "This work item is being actively worked on at the moment by the assignee.",
+          "iconUrl": "https://prayagpc.atlassian.net/images/icons/statuses/generic.png",
+          "name": "In Progress",
+          "id": "10005",
+          "statusCategory": {
+            "self": "https://prayagpc.atlassian.net/rest/api/2/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        }
+      }
+    },
+    "changelog": {
+      "id": "10198",
+      "items": [
+        {
+          "field": "description",
+          "fieldtype": "jira",
+          "fieldId": "description",
+          "from": null,
+          "fromString": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutes\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link] \n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link] ",
+          "to": null,
+          "toString": "User Story\n\nAs a registered user bla bla\nI want to log in using my email and password\nSo that I can access my account dashboard.\n\nDescription\n\nThis feature will allow users to authenticate using\nemail and password and access the platform securely.\n\nAcceptance Criteria\n\n# User can enter email and password\n# Email format must be validated\n# Password field must be masked\n# Successful login redirects to dashboard\n# Invalid login shows error message\n# Login attempts limited to 5 per 10 minutes\n# System generates JWT token\n# Session expires after 30 minutess\n\nTechnical Notes\n\nAuthentication Strategy\n\n* Use JWT tokens\n* Password hashing with bcrypt\n\nBackend\nPOST /api/auth/login\n\nSecurity\n\n* Use HTTPS\n* Implement rate limitingg\n\nGitHub References\n\nRepository:\n[https://github.com/example-org/auth-service|https://github.com/example-org/auth-service|smart-link] \n\nAPI Documentation:\n[https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|https://github.com/example-org/auth-service/blob/main/docs/auth-api.md|smart-link] "
+        }
+      ]
+    }
+  }
+}

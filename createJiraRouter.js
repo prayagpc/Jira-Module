@@ -14,6 +14,49 @@ import { buildLlmResponse, createStructuredTaskObject } from './webhook/taskPayl
 
 const ISSUE_EVENTS = new Set(['jira:issue_created', 'jira:issue_updated']);
 
+function createCompactTicketSummary(ticket) {
+  return {
+    key: ticket?.key || '',
+    title: ticket?.title || ticket?.summary || '',
+    issueType: ticket?.type || '',
+    projectKey: ticket?.projectKey || '',
+    status: ticket?.status || '',
+    priority: ticket?.priority || null,
+    assignee: ticket?.assignee || null,
+    labels: Array.isArray(ticket?.labels) ? ticket.labels : [],
+  };
+}
+
+function createCompactRepositorySummary(ticket) {
+  const references = Array.isArray(ticket?.repositoryReferences) ? ticket.repositoryReferences : [];
+  const documents = Array.isArray(ticket?.documentReferences) ? ticket.documentReferences : [];
+  const attachments = Array.isArray(ticket?.attachments) ? ticket.attachments : [];
+
+  return {
+    primary: ticket?.primaryRepository || null,
+    references,
+    documents,
+    attachmentCount: attachments.length,
+  };
+}
+
+function createCompactResponsePayload({ event, issueKey, triggerDecision, validationDecision, automationStarted, ticket, validationFailure, rejected = false }) {
+  return {
+    received: true,
+    event,
+    issueKey,
+    triggered: Boolean(triggerDecision?.shouldTrigger),
+    triggerReasons: Array.isArray(triggerDecision?.reasons) ? triggerDecision.reasons : [],
+    validation: validationDecision,
+    rejected,
+    validationFailure: validationFailure || null,
+    automationStarted: Boolean(automationStarted),
+    ticket: createCompactTicketSummary(ticket),
+    repository: createCompactRepositorySummary(ticket),
+    customFieldKeys: Object.keys(ticket?.customFields || {}),
+  };
+}
+
 export function createJiraRouter(options) {
   const {
     secret,
@@ -144,7 +187,9 @@ export function createJiraRouter(options) {
             reason: 'Trigger rule not matched',
             event,
             issueKey: issueFromPayload.key,
-            payloadTicket,
+            ticket: createCompactTicketSummary(payloadTicket),
+            repository: createCompactRepositorySummary(payloadTicket),
+            customFieldKeys: Object.keys(payloadTicket?.customFields || {}),
             triggerReasons: triggerDecision.reasons,
           },
           {
@@ -220,19 +265,18 @@ export function createJiraRouter(options) {
           res,
           200,
           {
-            received: true,
-            rejected: true,
+            ...createCompactResponsePayload({
+              event,
+              issueKey: userStory.key,
+              triggerDecision,
+              validationDecision,
+              automationStarted: false,
+              ticket: userStory,
+              validationFailure,
+              rejected: true,
+            }),
             reason: 'Ticket validation failed',
             errorType: validationFailure.category,
-            event,
-            issueKey: userStory.key,
-            payloadTicket,
-            userStory,
-            task: taskObject,
-            triggerReasons: triggerDecision.reasons,
-            validation: validationDecision,
-            validationFailure,
-            automationStarted: false,
           },
           {
             outcome: 'rejected_validation_failed',
@@ -258,18 +302,16 @@ export function createJiraRouter(options) {
       sendJson(
         res,
         200,
-        {
-          received: true,
+        createCompactResponsePayload({
           event,
-          payloadTicket,
-          userStory,
-          task: taskObject,
           issueKey: userStory.key,
-          triggered: triggerDecision.shouldTrigger,
-          triggerReasons: triggerDecision.reasons,
-          validation: validationDecision,
+          triggerDecision,
+          validationDecision,
           automationStarted: shouldStartAutomation,
-        },
+          ticket: userStory,
+          validationFailure: null,
+          rejected: false,
+        }),
         {
           outcome: 'processed_success',
           event,

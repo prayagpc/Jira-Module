@@ -362,41 +362,40 @@ function extractAttachmentMetadata(fields) {
     .filter((attachment) => attachment.id || attachment.fileName || attachment.contentUrl);
 }
 
-function extractCustomFields(fields, fieldNames = {}) {
+function extractCustomFields(fields) {
   const result = {};
   for (const [key, value] of Object.entries(fields ?? {})) {
     if (!/^customfield_\d+$/i.test(String(key))) continue;
 
-    const displayName = normalizeInlineText(fieldNames?.[key]) || key;
     const textValue = getTextField(value);
     if (textValue) {
-      result[displayName] = textValue;
+      result[key] = textValue;
       continue;
     }
 
     if (Array.isArray(value)) {
       const values = normalizeStringList(value.map((entry) => getTextField(entry)).filter(Boolean));
-      result[displayName] = values;
+      result[key] = values;
       continue;
     }
 
     if (value && typeof value === 'object') {
       if (typeof value.name === 'string') {
-        result[displayName] = normalizeInlineText(value.name);
+        result[key] = normalizeInlineText(value.name);
         continue;
       }
       if (typeof value.value === 'string') {
-        result[displayName] = normalizeInlineText(value.value);
+        result[key] = normalizeInlineText(value.value);
         continue;
       }
       if (typeof value.id === 'string' || typeof value.id === 'number') {
-        result[displayName] = String(value.id);
+        result[key] = String(value.id);
         continue;
       }
     }
 
     if (typeof value === 'number' || typeof value === 'boolean') {
-      result[displayName] = value;
+      result[key] = value;
     }
   }
 
@@ -455,6 +454,20 @@ function getAcceptanceCriteria(fields, description, fieldNames = {}) {
     return token.includes('acceptance') || token.includes('done criteria') || token.includes('definition of done');
   };
 
+  const scoreAcceptanceLikeText = (value) => {
+    const text = normalizeMultilineText(value);
+    if (!text) return 0;
+
+    let score = 0;
+    if (text.length >= 20) score += 1;
+    if (/\bacceptance\b|\bcriteria\b/i.test(text)) score += 2;
+    if (/\bgiven\b|\bwhen\b|\bthen\b|\bscenario\b/i.test(text)) score += 2;
+    if (/^\s*(?:[-*]|\d+[.)])\s+/m.test(text)) score += 1;
+    if (text.split('\n').filter(Boolean).length >= 3) score += 1;
+
+    return score;
+  };
+
   for (const [key, value] of Object.entries(fields ?? {})) {
     const keyLower = (key || '').toLowerCase();
     const displayName = fieldNames?.[key] ?? '';
@@ -462,6 +475,22 @@ function getAcceptanceCriteria(fields, description, fieldNames = {}) {
       const text = getTextField(value).trim();
       if (text) return text;
     }
+  }
+
+  let bestCustomFieldCandidate = '';
+  let bestCandidateScore = 0;
+  for (const [key, value] of Object.entries(fields ?? {})) {
+    if (!/^customfield_\d+$/i.test(String(key))) continue;
+    const text = getTextField(value).trim();
+    const score = scoreAcceptanceLikeText(text);
+    if (score > bestCandidateScore) {
+      bestCandidateScore = score;
+      bestCustomFieldCandidate = text;
+    }
+  }
+
+  if (bestCandidateScore >= 4 && bestCustomFieldCandidate) {
+    return bestCustomFieldCandidate;
   }
 
   return extractSectionByHeading(description, [
@@ -554,7 +583,7 @@ export function extractCoreTicketFromWebhookIssue(issue) {
   const repositoryReferences = extractRepositoryReferences(fields, description);
   const documentReferences = extractDocumentReferences(fields, description);
   const attachments = extractAttachmentMetadata(fields);
-  const customFields = extractCustomFields(fields, fieldNames);
+  const customFields = extractCustomFields(fields);
   const descriptionFields = extractDescriptionFields(description, acceptanceCriteria);
 
   return {

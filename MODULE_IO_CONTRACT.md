@@ -125,17 +125,28 @@ The module maps Jira issue data to this output shape:
 
 #### Success response (always 200 for handled/skipped webhooks)
 
-Response contains:
+Response is now compact and contains:
 
 - `received`
 - `event`
-- `userStory`
 - `issueKey`
 - `triggered`
 - `triggerReasons`
 - `validation`
+- `rejected`
+- `validationFailure` (when rejected)
 - `automationStarted`
-- `llmResponse` (LLM-oriented companion payload for code generation)
+- `ticket` (compact issue summary)
+- `repository` (primary link, references, document links, attachment count)
+- `customFieldKeys`
+- `llmResponse` (compact LLM-oriented payload)
+
+LLM payload sections are minimized for developer use:
+
+- `meta` (ticket identity + workflow state)
+- `task` (single source of implementation details, including description)
+- `validation` (pass/fail and actionable errors)
+- `generatedAt`
 
 #### Error responses
 
@@ -157,7 +168,7 @@ Response contains:
 
 When automation is allowed to start, module invokes:
 
-- `onTicketReceived(userStory, event, triggerDecision, validationDecision)`
+- `onTicketReceived(userStory, event, triggerDecision, validationDecision, taskObject)`
 
 This callback is non-blocking and runs after response is sent.
 
